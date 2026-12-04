@@ -1,7 +1,7 @@
 class Solution {
 public:
     string resultingString(string s) {
-           int n=s.length();
+            int n=s.length();
 
            stack<char>st;
 
