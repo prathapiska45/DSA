@@ -1,68 +1,64 @@
 class Solution {
 public:
-      unordered_map<int,vector<int>>mp;
-      vector<int>last;
-      vector<int>result_size;
-      unordered_map<int,vector<int>>adj;
-
-     void dfs(int i,string& s)
+     unordered_map<int,vector<int>>mp1;
+     unordered_map<int,vector<int>>mp2;
+     
+     void dfs(int i,vector<int>&last,string& s)
      {
-            int n=s.length();
+           int c=s[i]-'a';
 
-             char ch=s[i];
+            int last_seen=last[c];
+            
+             last[c]=i;
 
-             int last_seen=last[ch-'a'];   
-             
-             last[ch-'a']=i;
-
-             for(auto x : mp[i])
-             {
-                   int new_parent=i;
-
-                   if(last[s[x]-'a']!=-1)
-                   {
-                       new_parent=last[s[x]-'a'];
-                   }
-              
-                  adj[new_parent].push_back(x);  
-
-                  dfs(x,s);  
-             }
-             
-             last[ch-'a']=last_seen;
-     }
-
-    int dfs2(int i)
-    {
-           int size=1;
-
-           for(auto x : adj[i])
-           {
-                 size+=dfs2(x);
-           }
-
-           result_size[i]=size;
-
-           return size;
-    }
-
-    vector<int> findSubtreeSizes(vector<int>& parent, string s) {
-           int n=parent.size();
-
-            last.assign(26,-1);
-            result_size.assign(n,1);
-
-            for(int i=1;i<n;i++)
+            for(auto x : mp1[i])
             {
-                  int u=parent[i];
-                  int v=i;
-                  mp[u].push_back(v);
+                   int p=last[s[x]-'a'];
+
+                  if(p!=-1)
+                  {
+                       mp2[p].push_back(x);
+                  }
+                  else
+                  {
+                        mp2[i].push_back(x);
+                  }
+
+                   dfs(x,last,s);
             }
 
-           dfs(0,s);
+             last[c]=last_seen;
+     }
 
-           dfs2(0);
+     int dfs2(int i,vector<int>&ans)
+     {
+            int res=1;
 
-           return result_size;
+            for(auto x : mp2[i])
+            {
+                 res+=dfs2(x,ans);
+            }
+
+             ans[i]=res;
+             return res;
+     }
+
+    vector<int> findSubtreeSizes(vector<int>& parent, string s) {
+             int n=parent.size();
+
+             for(int i=1;i<n;i++)
+             {
+                   mp1[parent[i]].push_back(i);
+             }
+
+             vector<int>last(26,-1);
+
+             dfs(0,last,s);
+
+             vector<int>ans(n,1);
+
+              dfs2(0,ans);
+
+              return ans;
     }
 };
